@@ -265,8 +265,12 @@ final class Monitor {
     /// Menyradens utseende kan skilja sig från appens (t.ex. ljus bakgrundsbild i mörkt läge),
     /// så läs det från statusradsfönstret om det går.
     private func menuBarIsDark() -> Bool {
-        let statusWindow = NSApp.windows.first { String(describing: type(of: $0)).contains("StatusBar") }
-        let appearance = statusWindow?.contentView?.effectiveAppearance ?? NSApp.effectiveAppearance
+        // Första mätningen görs i PerfishApp.init(), innan NSApplication finns: då är NSApp nil.
+        guard let app = NSApp else {
+            return UserDefaults.standard.string(forKey: "AppleInterfaceStyle") == "Dark"
+        }
+        let statusWindow = app.windows.first { String(describing: type(of: $0)).contains("StatusBar") }
+        let appearance = statusWindow?.contentView?.effectiveAppearance ?? app.effectiveAppearance
         return appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
     }
 
